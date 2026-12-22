@@ -20,23 +20,17 @@ We sampled 16 evenly spaced frames per clip and kept the [seven pretrained encod
 
 ## Results and Discussion
 
-**Table 1. Chicken behavior recognition on held-out sites.** Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight. Bold values mark the highest score in each column. B and L denote Base and Large.
+Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight.
 
-| Video foundation model | 150 clips | 600 clips | 2,400 clips | All training clips |
-| --- | ---: | ---: | ---: | ---: |
-| V-JEPA-L | 21.20% | **32.38%** | 39.18% | **46.51%** |
-| V-JEPA 2.1-B | **22.83%** | 32.02% | **39.51%** | 45.40% |
-| VideoMAE V2-B | 20.16% | 30.53% | 38.42% | 45.25% |
-| V-JEPA 2-L | 19.18% | 28.06% | 35.53% | 42.31% |
-| VideoMAE-B | 17.95% | 26.31% | 32.02% | 37.61% |
-| InternVideo2-B | 17.47% | 24.71% | 29.60% | 33.87% |
-| VideoPrism-B | 16.91% | 24.37% | 29.48% | 32.88% |
+![Dot plot of mean macro-F1 for seven video foundation models. All seven improved as the number of labeled clips increased from 150 to 600, 2,400 and the full training set.](figures/figure-2-model-comparison.png)
+
+*Figure 2. Mean macro-F1 across four held-out sites by model and number of labeled training clips. B and L denote Base and Large.* [View scores (CSV)](reproducibility/results/summary.csv)
 
 V-JEPA-L had the highest mean macro-F1 with 600 labels and with all available labels. V-JEPA 2.1-B led with 150 and 2,400 labels. At 600 labels the two models were separated by just **0.36 percentage points**. The difference changed direction in one of the three paired draws, so the results give little reason to favor one of these two models consistently.
 
-![Macro-F1 by held-out site for seven encoders trained with 600 clips. V-JEPA 2.1-B leads at JARTU, V-JEPA-L at F02 and F04, and VideoMAE V2-B at F03.](figures/figure-2-held-out-sites.png)
+![Macro-F1 by held-out site for seven encoders trained with 600 clips. V-JEPA 2.1-B leads at JARTU, V-JEPA-L at F02 and F04, and VideoMAE V2-B at F03.](figures/figure-3-held-out-sites.png)
 
-*Figure 2. Examples of wing flapping from the four sites and macro-F1 across all supported behaviors at each site. Dark green marks the highest score in each column. The images illustrate differences in the footage. All test clips contributed to the scores.*
+*Figure 3. Examples of wing flapping from the four sites and macro-F1 across all supported behaviors at each site. Dark green marks the highest score in each column. The images illustrate differences in the footage. All test clips contributed to the scores.*
 
 We used **worst-site macro-F1** as a secondary metric to check whether a high average concealed poor performance at one site. For each model and label budget, we took the lowest of the four site scores after averaging the three draws within each site. With 600 labels, VideoMAE V2-B ranked third on average but had the highest worst-site score. Both VideoMAE V2-B and V-JEPA-L scored lowest on F03, where VideoMAE V2-B reached 28.08% and V-JEPA-L reached 25.01%.
 
@@ -50,6 +44,6 @@ V-JEPA-L and V-JEPA 2.1-B each achieved the highest mean macro-F1 at two of the 
 
 ## Reproducibility
 
-Run `python reproducibility/check_results.py` to verify Table 1 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
+Run `python reproducibility/check_results.py` to verify the scores in Figure 2 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
 
 *ChickenAct frames and adapted data are credited to Amirivojdan et al. and shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [data credits and figure sources](reproducibility/README.md#data-credits-and-figure-sources).*

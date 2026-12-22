@@ -1,6 +1,6 @@
 # Reproducing the ChickenAct benchmark
 
-You can verify [Table 1 and the site results](../README.md#results-and-discussion) from the saved predictions with Python alone. Repeating the experiment from the videos also requires the original dataset, pretrained weights and a GPU. Run all commands from the repository root.
+You can verify [the scores in Figures 2 and 3](../README.md#results-and-discussion) from the saved predictions with Python alone. Repeating the experiment from the videos also requires the original dataset, pretrained weights and a GPU. Run all commands from the repository root.
 
 ## 1. Check the published scores
 
@@ -10,7 +10,7 @@ Use Python 3.12. No packages or downloads are needed for this step.
 python reproducibility/check_results.py
 ```
 
-The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices, checks the published tables and verifies the 28 cells of Table 1. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
+The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices and checks the published CSVs and all 28 scores embedded in the Figure 2 PNG metadata. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
 
 | File | What it contains |
 | --- | --- |
@@ -86,7 +86,7 @@ python reproducibility/check_results.py --compare .work/results
 
 The [CPU classifier](classify.py) subtracts the feature mean calculated using the selected training clips, then divides each centered vector by its L2 norm with a floor of 10⁻¹². It fits one-hot targets by ridge regression in FP64 with an unpenalized intercept. We minimize the sum of squared errors plus the sum of squared weights (λ = 1). The solver chooses the smaller Gram matrix. Prediction uses the largest class score. There are no training epochs or hyperparameter searches. Repeated solves must match exactly in objective value, coefficients, intercept and predictions.
 
-For each site and draw, we compute F1 for every observed behavior and take their arithmetic mean. F02 contains no feeding examples, so its average uses 14 behaviors. An incorrect feeding prediction still counts as a miss for the actual class. For Table 1 we average the three draws within each site, then take the unweighted mean of the four sites. The pooled score instead combines all four confusion matrices before calculating macro-F1. The common-14 score excludes feeding from the class average at every site. All scores are percentages.
+For each site and draw, we compute F1 for every observed behavior and take their arithmetic mean. F02 contains no feeding examples, so its average uses 14 behaviors. An incorrect feeding prediction still counts as a miss for the actual class. For Figure 2 we average the three draws within each site, then take the unweighted mean of the four sites. The pooled score instead combines all four confusion matrices before calculating macro-F1. The common-14 score excludes feeding from the class average at every site. All scores are percentages.
 
 The comparison command reports differences from the saved scores in percentage points. Exact repeats apply within a fixed runtime. A different GPU, decoder or numerical library can change the vectors or predictions. The scripts stop if the archived split or RGB fingerprint changes. Extraction times reflect a shared GPU and varying I/O waits, so they should not be used as isolated latency measurements.
 
@@ -94,7 +94,14 @@ The original study reused the released V-JEPA-L features and extracted the other
 
 ## 5. Regenerate the figures
 
-With the frame cache in place, install Playwright and a local Chromium browser for the optional figure renderer.
+To rebuild the Figure 2 dot plot from [summary.csv](results/summary.csv) without downloading any videos, run
+
+```sh
+python -m pip install matplotlib==3.10.8
+python reproducibility/figures.py --scores-only
+```
+
+To rebuild all three figures, keep Matplotlib installed, prepare the frame cache as described in section 3 and install Playwright and Chromium.
 
 ```sh
 python -m pip install playwright
@@ -102,10 +109,10 @@ python -m playwright install chromium
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow and the primary metric, mean macro-F1 across sites (`macro_f1_pct` in [summary.csv](results/summary.csv)). Figure 2 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
+The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
 
 ## Data credits and figure sources
 
 Ahmad Amirivojdan, Amin Nasiri, Chetan Badgujar, Shawn Hawkins, Yang Zhao and Hao Gan released [ChickenVerse on Zenodo](https://doi.org/10.5281/zenodo.20672799). We adapted the [original metadata](https://github.com/amirivojdan/ChickenVerse/blob/5a28f8db426c2fb93bdb7c4cb54b02bbb3b4e15f/stats/action_recognition/dataset_stats_per_clip.csv) by deduplicating clips, using the published farm mapping, combining the two JARTU collections, and replacing the original split with our held-out groups and training orders.
 
-The figures use sampled and resized frames from the `wing_flapping` directory. Figure 1 uses `F04_00011.mp4` (JARTU) at sampled positions 1, 10 and 16. Figure 2 uses `F04_00011.mp4`, `F01_00043.mp4`, `F02_00020.mp4` and `F03_00044.mp4` in site order. The figures and adapted data, including split files and per-clip prediction tables, are shared under the source [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Figures 1 and 3 use sampled and resized frames from the `wing_flapping` directory. Figure 1 uses `F04_00011.mp4` (JARTU) at sampled positions 1, 10 and 16. Figure 3 uses `F04_00011.mp4`, `F01_00043.mp4`, `F02_00020.mp4` and `F03_00044.mp4` in site order. The figures and adapted data, including split files and per-clip prediction tables, are shared under the source [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -1,4 +1,4 @@
-"""Recompute all study scores from saved predictions, including the README table."""
+"""Recompute the study scores and verify the data embedded in the README dot plot."""
 import argparse
 import csv
 import gzip
@@ -7,6 +7,8 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from protocol import BUDGETS, CLIPS, HERE, MODELS, RESULTS, SEEDS, SITES, count, require, splits
+
+SCORE_FIGURE = "figure-2-model-comparison.png"
 
 
 def matrices(directory, model, rows, labels):
@@ -101,7 +103,7 @@ def render_csv(rows):
 
 def table(scores):
     maximum = {b: max(scores[n, b] for n in MODELS) for b in BUDGETS}
-    lines = []
+    lines = ["| Model | " + " | ".join(BUDGETS) + " |", "| --- |" + " ---: |"*len(BUDGETS)]
     for n in sorted(MODELS, key=lambda n: -scores[n, "600"]):
         cells = [MODELS[n]]
         for b in BUDGETS:
@@ -115,15 +117,20 @@ def table(scores):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare", type=Path,
-                        help="Score a fresh prediction directory and show differences from Table 1.")
+                        help="Score a fresh prediction directory and show differences from Figure 2.")
     args = parser.parse_args()
     files, baseline = score(RESULTS)
     for name, content in files.items():
         require(render_csv(content) == (RESULTS/name).read_text(encoding="utf8"), f"Mismatch in {name}")
     original = (HERE.parent/"README.md").read_text(encoding="utf8")
-    require(table(baseline) in original, "README Table 1 does not match the saved predictions")
+    image = Path("figures") / SCORE_FIGURE
+    require(f"]({image.as_posix()})" in original, "README is missing the dot plot")
+    # Matplotlib writes an ASCII Description as an uncompressed PNG tEXt chunk.
+    description = b"Description\0" + table(baseline).encode("ascii")
+    require(description in (HERE.parent/image).read_bytes(),
+            "Figure 2 data do not match the saved predictions")
     print(table(baseline))
-    print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} table cells and all behavior scores.")
+    print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} plotted scores and all behavior scores.")
     if args.compare:
         directory = args.compare.resolve()
         require(directory != RESULTS.resolve(), "Use a separate directory for new predictions")
@@ -133,7 +140,7 @@ def main():
         print("Reproduced minus published macro-F1 in percentage points")
         for model in MODELS:
             print(model, {b: round(reproduced[model, b]-baseline[model, b], 6) for b in BUDGETS})
-        print("Matching Table 1 after rounding:", table(baseline) == table(reproduced))
+        print("Matching Figure 2 after rounding:", table(baseline) == table(reproduced))
 
 
 if __name__ == "__main__":

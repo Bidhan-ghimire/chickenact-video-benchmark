@@ -1,4 +1,4 @@
-"""Rebuild the two README figures from the frame cache and published site scores."""
+"""Rebuild the README figures from published scores and the optional frame cache."""
 import argparse
 import base64
 import csv
@@ -6,11 +6,8 @@ import io
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-import numpy as np
-from PIL import Image
-from playwright.sync_api import sync_playwright
-
-from protocol import CLIPS, HERE, MODELS, RESULTS, SITES, SIZES, WORK, require, splits
+from check_results import SCORE_FIGURE, table
+from protocol import BUDGETS, CLIPS, MODELS, RESULTS, SITES, SIZES, WORK, require, splits
 
 INK = "#122f35"
 GREEN = "#006652"
@@ -39,6 +36,8 @@ class Figure:
         self.svg.append(f'<path d="{d}" fill="{fill}" stroke="{color}" stroke-width="{width}"/>')
 
     def photo(self, x, y, side, pixels):
+        from PIL import Image
+
         buf = io.BytesIO()
         Image.fromarray(pixels).save(buf, format="PNG")
         url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
@@ -79,6 +78,65 @@ def workflow(frames):
     return f
 
 
+def comparison(output):
+    """Draw the four training set sizes for each model without reading the video cache."""
+    from matplotlib import font_manager, rc_context
+    from matplotlib.figure import Figure as Plot
+    from matplotlib.lines import Line2D
+
+    with (RESULTS/"summary.csv").open(encoding="utf8") as f:
+        scores = {(r["model"], r["budget"]): float(r["macro_f1_pct"]) for r in csv.DictReader(f)}
+    require(set(scores) == {(m, b) for m in MODELS for b in BUDGETS}, "Incomplete plot data")
+    models = sorted(MODELS, key=lambda m: -scores[m, "600"])
+    best = {b: max(scores[m, b] for m in models) for b in BUDGETS}
+    sizes = [CLIPS-n for n in SIZES.values()]
+    note = (f"The full training set contains {min(sizes):,}–{max(sizes):,} clips, "
+            "depending on the held-out site.")
+    styles = {"150": ("#3261A5", "o"), "600": ("#007663", "s"),
+              "2400": ("#B34A12", "^"), "all": ("#6F449F", "D")}
+    soft, grid = "#476169", "#D7E3E5"
+    fonts = {f.name for f in font_manager.fontManager.ttflist}
+    font = "Segoe UI" if "Segoe UI" in fonts else "DejaVu Sans"
+    with rc_context({"font.family": font, "font.size": 12, "text.color": INK,
+                     "axes.labelcolor": INK, "xtick.color": soft}):
+        fig = Plot(figsize=(11.7, 7.18), facecolor=WHITE)
+        fig.text(.034, .937, "Chicken behavior recognition across farms", size=21, weight="bold")
+        fig.text(.034, .887, "ChickenAct   ·   Mean macro-F1 across four held-out sites   ·   Three paired draws",
+                 size=12.5, color=soft)
+        fig.text(.034, .821, "Labeled training data", size=12.2, weight="bold", va="center")
+        for x, b in zip([.268, .422, .58, .758], BUDGETS):
+            color, marker = styles[b]
+            label = "All training clips" if b == "all" else f"{int(b):,} clips"
+            fig.add_artist(Line2D([x], [.819], marker=marker, markersize=8.5, markeredgecolor="none",
+                                  color=color, linestyle="none", transform=fig.transFigure))
+            fig.text(x+.017, .821, label, size=12.8, va="center")
+        for y in (.776, .073):
+            fig.add_artist(Line2D([.034, .972], [y, y], color=grid, lw=.9, transform=fig.transFigure))
+
+        ax = fig.add_axes([.214, .166, .745, .596])
+        ax.set(xlim=(14.1, 50.7), ylim=(-.56, len(models)-.3), xticks=range(15, 51, 5), yticks=[])
+        ax.spines[:].set_visible(False)
+        ax.tick_params(axis="x", pad=6, length=0)
+        ax.grid(axis="x", color=grid, linewidth=.8)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("Mean macro-F1 (%)", size=13, weight="bold", labelpad=7)
+        for y, model in enumerate(reversed(models)):
+            ax.text(-.18/.745, y+.1, MODELS[model], transform=ax.get_yaxis_transform(),
+                    size=13.2, weight="semibold", va="center")
+            values = [scores[model, b] for b in BUDGETS]
+            ax.hlines(y, min(values), max(values), color="#B9CCCF", lw=1.7, zorder=1)
+            for b, value in zip(BUDGETS, values):
+                color, marker = styles[b]
+                ax.plot(value, y, marker=marker, ms=9.5 if marker == "^" else 8.8, mfc=color,
+                        markeredgecolor=WHITE, markeredgewidth=.9, linestyle="none", zorder=3)
+                ax.annotate(f"{value:.2f}", (value, y), xytext=(0, 7.3), textcoords="offset points",
+                            ha="center", va="bottom", size=11.8, weight="bold" if value == best[b] else "normal",
+                            bbox=dict(facecolor=WHITE, edgecolor="none", pad=.35), zorder=4)
+        fig.text(.034, .028, note, size=10.9, color=soft)
+        fig.text(.972, .028, "Bold marks the highest score at each budget.", size=10.9, ha="right", color=soft)
+        fig.savefig(output, dpi=240, metadata={"Description": table(scores)})
+
+
 def by_site(frames):
     with (RESULTS/"summary.csv").open(encoding="utf8") as f:
         values = {r["model"]: r for r in csv.DictReader(f) if r["budget"] == "600"}
@@ -114,8 +172,16 @@ def main():
     parser.add_argument("--frames", type=Path, default=WORK/"rgb.npy")
     parser.add_argument("--output", type=Path, default=WORK/"figures")
     parser.add_argument("--channel", help="Optionally use a browser channel such as msedge")
+    parser.add_argument("--scores-only", action="store_true", help="Render Figure 2 without video frames")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
+    comparison(args.output/SCORE_FIGURE)
+    if args.scores_only:
+        return
+
+    import numpy as np
+    from playwright.sync_api import sync_playwright
+
     frames = np.load(args.frames, mmap_mode="r", allow_pickle=False)
     require(len(frames) == CLIPS, "Wrong clip count")
     rows, _, _, _ = splits()
@@ -125,7 +191,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel, headless=True)
         workflow(frames).render(browser, args.output/"figure-1-workflow.png")
-        by_site(frames).render(browser, args.output/"figure-2-held-out-sites.png")
+        by_site(frames).render(browser, args.output/"figure-3-held-out-sites.png")
         browser.close()
 
 
