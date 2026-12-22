@@ -3,6 +3,7 @@
 [![GitHub clones since tracking began](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/clones.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/tree/engagement/chickenact-video-benchmark)
 [![Unique cloners over 14 days](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/cloners.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/tree/engagement/chickenact-video-benchmark)
 [![Repository views since tracking began](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/views.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/tree/engagement/chickenact-video-benchmark)
+[![I used this research](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/used.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584990 "Add a public thumbs-up reaction to this project's comment")
 
 ![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean macro-F1 across four held-out sites.](figures/figure-1-workflow.png)
 
