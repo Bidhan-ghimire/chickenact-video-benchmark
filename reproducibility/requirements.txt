@@ -1,0 +1,14 @@
+# Python 3.12. Install CUDA-enabled PyTorch and torchvision first.
+av==16.1.0
+numpy==2.3.5
+pillow==12.2.0
+requests==2.34.2
+timm==1.0.32
+transformers==5.27.1
+huggingface-hub==2.8.0
+tokenizers==0.23.3
+kernels==0.19.3
+einops==0.8.2
+safetensors==0.8.0
+regex==2026.12.19
+typer==0.29.5

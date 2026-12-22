@@ -1,0 +1,60 @@
+{
+  "vjepa-l": {
+    "url": "https://dl.fbaipublicfiles.com/jepa/vitl16/vitl16.pth.tar",
+    "files": {
+      "vitl16.pth.tar": "0cd3bfce97d04891a31eac70d573ef94f423d858a6b0dc0b3ddf5f8d00b33fe4"
+    }
+  },
+  "vjepa21-b": {
+    "url": "https://dl.fbaipublicfiles.com/vjepa2/vjepa2_1_vitb_dist_vitG_384.pt",
+    "files": {
+      "encoder.pt": "848a77c33cc9e6649ed2119c9bea1e2c569bcdab9539ff3e7c02ccc2959ddf4d"
+    }
+  },
+  "videomaev2-b": {
+    "repo": "OpenGVLab/VideoMAE2",
+    "revision": "706cc172d65ebd4dedbee3f9c0183a93df9fa125",
+    "path": "distill/vit_b_k710_dl_from_giant.pth",
+    "files": {
+      "vit_b_k710_dl_from_giant.pth": "8141a6955e0700d11bf15928fe6d61e5cfe482606fed8cfdddb1b922c0fd88ec"
+    }
+  },
+  "vjepa2-l": {
+    "repo": "facebook/vjepa2-vitl-fpc64-256",
+    "revision": "b3c1679b7c34d3255ef3547f27c7b226aefab26f",
+    "path": "model.safetensors",
+    "files": {
+      "model.safetensors": "25466aef85727d16546c6cf8c99f12fcfad9cbca8225d45f23685e2e025b786b",
+      "config.json": "3dec96fe962e94e569182d3a7b9ef0dd74b6b8c89c337a428e43e10d593e70c9",
+      "video_preprocessor_config.json": "d2fab4418fc0390b62c4cd72ade56908a7929f80c62288adbe10dd8d23421227"
+    }
+  },
+  "videomae-b": {
+    "repo": "MCG-NJU/videomae-base",
+    "revision": "dc740ceda42fce44faed2ea03c6d447db72f6af9",
+    "path": "model.safetensors",
+    "files": {
+      "model.safetensors": "bc053ca2840a038b1068269a4eec06ca569689e9a1ed9376a5b2b8a111be5290",
+      "config.json": "5fbedfea3706bd9fe6c0dc706beeb501ae72e4954703e03bebe3406f046f8212",
+      "preprocessor_config.json": "c3aa722f22a7ff0d234d407862025fe47672f74f46f92c91f757f7a7354107c2"
+    }
+  },
+  "internvideo2-b": {
+    "repo": "OpenGVLab/InternVideo2_distillation_models",
+    "revision": "449f7ea1d7d3b70b6b5630e70d238b44d3b7aaac",
+    "path": "stage1/B14/B14_dist_1B_stage2/pytorch_model.bin",
+    "files": {
+      "pytorch_model.bin": "1037a4785a830f9d663cab72da5751129e012042e428a74e019f84f016cd0be7"
+    }
+  },
+  "videoprism-b": {
+    "repo": "google/videoprism-base-f16r288",
+    "revision": "2be2ef51d0d611d0fadf21a6d1470a4ad4af9249",
+    "path": "model.safetensors",
+    "files": {
+      "model.safetensors": "96731bb9071c2cb90dfeeed3b7a5881dea5a6f56f77dc517de23be7d6df1d7d3",
+      "config.json": "e24babcecc53fcddc3d727fa57dc366ab62b6ef416757dd000192238ac6fc8c5",
+      "video_preprocessor_config.json": "0a50ab688563378088571dba2f18a6a45fd5d57f93bba4084f3d4d4552b33a93"
+    }
+  }
+}
