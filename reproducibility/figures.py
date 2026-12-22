@@ -1,4 +1,4 @@
-"""Rebuild the README figures from published scores and the optional frame cache."""
+"""Rebuild the standalone README SVGs from published scores and the optional frame cache."""
 import argparse
 import base64
 import csv
@@ -18,12 +18,12 @@ WHITE = "#ffffff"
 
 
 class Figure:
-    def __init__(self, width, height):
-        self.w, self.h = width, height
+    def __init__(self, width, height, title):
         self.svg = [f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
                     'xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" '
                     'style="display:block;font-variant-numeric:tabular-nums">']
         self.rect(0, 0, width, height, WHITE)
+        self.svg.append(f"<title>{escape(title)}</title>")
 
     def rect(self, x, y, w, h, color):
         self.svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>')
@@ -43,26 +43,22 @@ class Figure:
         url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
         self.svg.append(f'<image x="{x}" y="{y}" width="{side}" height="{side}" href="{url}"/>')
 
-    def render(self, browser, output):
-        page = browser.new_page(viewport={"width": self.w, "height": self.h}, device_scale_factor=2)
-        page.set_content('<body style="margin:0">' + "".join(self.svg) + "</svg></body>")
-        page.evaluate("document.fonts.ready")
-        page.screenshot(path=str(output))
-        page.close()
+    def to_svg(self):
+        return "\n".join([*self.svg, "</svg>", ""])
 
 
 def workflow(frames):
-    f = Figure(1240, 354)
+    f = Figure(1240, 354, "Workflow for comparing seven video foundation models on ChickenAct")
     for j, (x, end, name) in enumerate([(17, 426, "Sample a video"), (481, 794, "Classify the clip"),
                                         (858, 1223, "Compare seven models")], 1):
         f.text(x, 40, f"0{j}", 23, GREEN, 500, "start")
         f.text(x+40, 40, name, 27, INK, 700, "start")
         f.rect(x, 59, end-x, 1.5, LINE)
-    f.text(221, 111, "16 evenly spaced frames per clip", 21)
+    f.text(221, 111, "16 evenly spaced frames per clip", 23)
     for i, j in enumerate((0, 9, 15)):
         x = 17 + 139*i
         f.photo(x, 135, 131, frames[15182, j])
-        f.text(x+65.5, 296, f"Frame {j+1}", 18, MUTED)
+        f.text(x+65.5, 299, f"Frame {j+1}", 22, MUTED)
     f.path("M434 153 H462")
     f.path("M461 146 L473 153 L461 160 Z", fill=MUTED, width=0)
     f.rect(481, 91, 313, 88, INK)
@@ -75,7 +71,7 @@ def workflow(frames):
     f.path("M839 203 l12 7 l-12 7 Z", fill=MUTED, width=0)
     f.rect(858, 162, 365, 96, MINT)
     f.text(1040, 218, "Mean macro-F1", 24, GREEN, 700)
-    return f
+    return f.to_svg()
 
 
 def comparison(scores):
@@ -83,8 +79,7 @@ def comparison(scores):
     require(set(scores) == {(m, b) for m in MODELS for b in BUDGETS}, "Incomplete plot data")
     models = sorted(MODELS, key=lambda m: -scores[m, "600"])
     best = {b: max(scores[m, b] for m in models) for b in BUDGETS}
-    f = Figure(960, 480)
-    f.svg.append("<title>Mean macro-F1 across four held-out sites by model and training set size</title>")
+    f = Figure(960, 480, "Mean macro-F1 across four held-out sites by model and training set size")
 
     symbols = {
         "150": '<circle r="7.5" fill="#3261a5"/>',
@@ -125,18 +120,18 @@ def comparison(scores):
         marker(746, y, b)
         label = "All training clips" if b == "all" else f"{int(b):,} clips"
         f.text(765, y+6, label, 19, weight=500, align="start")
-    return "\n".join([*f.svg, "</svg>", ""])
+    return f.to_svg()
 
 
 def by_site(frames):
     with (RESULTS/"summary.csv").open(encoding="utf8") as f:
         values = {r["model"]: r for r in csv.DictReader(f) if r["budget"] == "600"}
-    f = Figure(1160, 638)
+    f = Figure(1160, 638, "Macro-F1 by held-out site with 600 labeled training clips")
     f.text(26, 49, "Held-out site", 27, INK, 700, "start")
     f.text(26, 102, "Wing flapping", 22, GREEN, 600, "start")
-    f.text(26, 133, "One example", 20, MUTED, 400, "start")
-    f.text(26, 160, "from each site", 20, MUTED, 400, "start")
-    f.text(26, 220, "Test clips", 20, MUTED, 500, "start")
+    f.text(26, 133, "One example", 22, MUTED, 400, "start")
+    f.text(26, 160, "from each site", 22, MUTED, 400, "start")
+    f.text(26, 220, "Test clips", 22, MUTED, 500, "start")
     f.rect(25, 238, 1109, 1.5, LINE)
     f.text(26, 274, "Macro-F1 (%)", 24, INK, 700, "start")
     f.text(283, 274, "600 labeled training clips", 22, MUTED, 500, "start")
@@ -148,21 +143,20 @@ def by_site(frames):
         x = 282 + j*214
         f.text(x+104, 38, site, 24, INK, 700)
         f.photo(x+36, 51, 136, frames[idx, frame])
-        f.text(x+104, 220, f"{SIZES[site]:,}", 20, MUTED)
+        f.text(x+104, 220, f"{SIZES[site]:,}", 22, MUTED)
         best = max(float(r[site]) for r in values.values())
         for k, model in enumerate(ordered):
             v = float(values[model][site])
             y = 290+47*k
             f.rect(x, y, 208, 42, GREEN if v == best else (MINT if k % 2 == 0 else "#f5f8f8"))
             f.text(x+104, y+29, f"{v:.2f}", 22, WHITE if v == best else INK, 700 if v == best else 400)
-    return f
+    return f.to_svg()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", type=Path, default=WORK/"rgb.npy")
     parser.add_argument("--output", type=Path, default=WORK/"figures")
-    parser.add_argument("--channel", help="Optionally use a browser channel such as msedge")
     parser.add_argument("--scores-only", action="store_true", help="Render Figure 2 without video frames")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
@@ -173,7 +167,6 @@ def main():
         return
 
     import numpy as np
-    from playwright.sync_api import sync_playwright
 
     frames = np.load(args.frames, mmap_mode="r", allow_pickle=False)
     require(len(frames) == CLIPS, "Wrong clip count")
@@ -181,11 +174,8 @@ def main():
     for site, i in zip(SITES, (15182, 14980, 15012, 437)):
         require(rows[i]["group"] == site and rows[i]["behavior"] == "wing_flapping",
                 "Wrong demonstration clip")
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel=args.channel, headless=True)
-        workflow(frames).render(browser, args.output/"figure-1-workflow.png")
-        by_site(frames).render(browser, args.output/"figure-3-held-out-sites.png")
-        browser.close()
+    (args.output/"figure-1-workflow.svg").write_text(workflow(frames), encoding="utf8", newline="\n")
+    (args.output/"figure-3-held-out-sites.svg").write_text(by_site(frames), encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":

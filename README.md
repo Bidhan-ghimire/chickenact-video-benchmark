@@ -5,7 +5,7 @@
 [![Repository views since tracking began](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/views.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/tree/engagement/chickenact-video-benchmark)
 [![I used this research](https://raw.githubusercontent.com/Bidhan-ghimire/Bidhan-ghimire/engagement/chickenact-video-benchmark/used.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584990 "Add a public thumbs-up reaction to this project's comment")
 
-![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean macro-F1 across four held-out sites.](figures/figure-1-workflow.png)
+![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean macro-F1 across four held-out sites.](figures/figure-1-workflow.svg)
 
 *Figure 1. Experimental workflow for comparing seven video foundation models for cross-farm chicken behavior recognition.*
 
@@ -29,7 +29,7 @@ Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behavi
 
 V-JEPA-L had the highest mean macro-F1 with 600 labels and with all available labels. V-JEPA 2.1-B led with 150 and 2,400 labels. At 600 labels the two models were separated by just **0.36 percentage points**. The difference changed direction in one of the three paired draws, so the results give little reason to favor one of these two models consistently.
 
-![Macro-F1 by held-out site for seven encoders trained with 600 clips. V-JEPA 2.1-B leads at JARTU, V-JEPA-L at F02 and F04, and VideoMAE V2-B at F03.](figures/figure-3-held-out-sites.png)
+![Macro-F1 by held-out site for seven encoders trained with 600 clips. V-JEPA 2.1-B leads at JARTU, V-JEPA-L at F02 and F04, and VideoMAE V2-B at F03.](figures/figure-3-held-out-sites.svg)
 
 *Figure 3. Examples of wing flapping from the four sites and macro-F1 across all supported behaviors at each site. Dark green marks the highest score in each column. The images illustrate differences in the footage. All test clips contributed to the scores.*
 

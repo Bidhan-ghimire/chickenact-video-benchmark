@@ -100,15 +100,13 @@ You can rebuild the Figure 2 dot plot from [summary.csv](results/summary.csv) wi
 python reproducibility/figures.py --scores-only
 ```
 
-To rebuild all three figures, prepare the frame cache as described in section 3 and install Playwright and Chromium.
+To rebuild all three figures, prepare the frame cache as described in section 3. Figures 1 and 3 use NumPy and Pillow from [requirements.txt](requirements.txt).
 
 ```sh
-python -m pip install playwright
-python -m playwright install chromium
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes Figures 1 and 3 as PNGs and Figure 2 as an SVG to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
+The [figure script](figures.py) writes three standalone SVGs to `.work/figures/`. Text and shapes remain scalable. Figures 1 and 3 embed the 224 × 224 frames from the cache as lossless PNGs. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
 
 ## Data credits and figure sources
 
