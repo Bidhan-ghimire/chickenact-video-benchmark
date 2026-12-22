@@ -10,7 +10,7 @@ Use Python 3.12. No packages or downloads are needed for this step.
 python reproducibility/check_results.py
 ```
 
-The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices and checks the published CSVs. It also regenerates Figure 2 from the 28 recalculated scores and compares the entire SVG with the published plot. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
+The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices and checks the published CSVs. It regenerates Figure 2 from the 28 recalculated means and compares the entire SVG with the published plot. For Figure 3 it checks the training and test counts, model order, 28 site scores and highlighted leaders. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
 
 | File | What it contains |
 | --- | --- |
@@ -106,7 +106,11 @@ To rebuild all three figures, prepare the frame cache as described in section 3.
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes three standalone SVGs to `.work/figures/`. Text and shapes remain scalable. Figures 1 and 3 embed the 224 × 224 frames from the cache as lossless PNGs. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
+The [figure script](figures.py) writes three standalone SVGs to `.work/figures/`. Text and shapes remain scalable. Figures 1 and 3 embed the 224 × 224 frames from the cache as lossless PNGs. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size.
+
+Figure 3 uses the `all` rows of [summary.csv](results/summary.csv). Each column reports performance on the held-out site after the classifier used every labeled clip from the other three sites. The rows follow mean macro-F1 from highest to lowest. Dark green marks the highest score at each site. The lowest site score for each model is recorded in `worst_site_pct`.
+
+To measure how much a behavior contributes to the F03 macro-F1 gap, subtract V-JEPA-L’s F1 from VideoMAE V2-B’s F1 for that behavior and divide by 15, the number of observed behaviors. Litter scratching, feeding and head scratching contributed 6.60 percentage points of the 12.93-point gap. We used unrounded scores for these calculations.
 
 ## Data credits and figure sources
 

@@ -1,13 +1,14 @@
-"""Recompute the study scores and verify the README dot plot against the saved predictions."""
+"""Recompute the study scores and verify Figures 2 and 3 against the saved predictions."""
 import argparse
 import csv
 import gzip
 import io
 from pathlib import Path
 from statistics import mean, stdev
+from xml.etree import ElementTree
 
-from figures import SCORE_FIGURE, comparison
-from protocol import BUDGETS, CLIPS, HERE, MODELS, RESULTS, SEEDS, SITES, count, require, splits
+from figures import SCORE_FIGURE, SITE_FIGURE, comparison
+from protocol import BUDGETS, CLIPS, HERE, MODELS, RESULTS, SEEDS, SITES, SIZES, count, require, splits
 
 
 def matrices(directory, model, rows, labels):
@@ -113,6 +114,24 @@ def table(scores):
     return "\n".join(lines)
 
 
+def verify_site_figure(path, summary):
+    """Check the published site columns without requiring the original video frames."""
+    fields, *rows = summary
+    full = {row[0]: dict(zip(fields, row)) for row in rows if row[1] == "all"}
+    ordered = sorted(MODELS, key=lambda m: -full[m]["macro_f1_pct"])
+    svg = ElementTree.parse(path)
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    labels = svg.findall("s:g[@id='models']/s:text", ns)
+    require([t.text for t in labels] == [MODELS[m] for m in ordered], "Wrong model order in Figure 3")
+    for site in SITES:
+        column = svg.findall(f"s:g[@id='{site}']/s:text", ns)
+        scores = [full[m][site] for m in ordered]
+        expected = [site, f"{count(site, 'all'):,}", f"{SIZES[site]:,}"] + [f"{v:.2f}" for v in scores]
+        require([t.text for t in column] == expected, f"Wrong counts or scores for {site} in Figure 3")
+        require([t.get("font-weight") == "700" for t in column[3:]] == [v == max(scores) for v in scores],
+                f"Wrong leading model for {site} in Figure 3")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare", type=Path,
@@ -128,8 +147,11 @@ def main():
     plotted = {key: round(value, 6) for key, value in baseline.items()}
     require((HERE.parent/image).read_text(encoding="utf8") == comparison(plotted),
             "Figure 2 does not match the saved predictions")
+    require(f"](figures/{SITE_FIGURE})" in original, "README is missing the site comparison")
+    verify_site_figure(HERE.parent/"figures"/SITE_FIGURE, files["summary.csv"])
     print(table(baseline))
-    print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} plotted scores and all behavior scores.")
+    print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} mean scores, "
+          f"{len(MODELS)*len(SITES)} full-training site scores and all behavior scores.")
     if args.compare:
         directory = args.compare.resolve()
         require(directory != RESULTS.resolve(), "Use a separate directory for new predictions")

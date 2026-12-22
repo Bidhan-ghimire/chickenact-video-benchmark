@@ -15,36 +15,36 @@
 
 We used [ChickenAct](https://doi.org/10.5281/zenodo.20672799), the behavior recognition dataset in [ChickenVerse](https://github.com/amirivojdan/ChickenVerse). Each clip shows a focal chicken and has one of 15 behavior labels. After removing redundant copies and excluding identical clips with conflicting labels, we retained **15,235 of 15,250 clips**. The authors identify five farm collections. Two come from the same University of Tennessee research pens (JARTU), so we kept them together and evaluated four site groups.
 
-We held out each site in turn and sampled **150, 600, 2,400 or all available labeled clips** from the other three sites combined. For example, when testing on F02, we selected 600 clips from a pool of 12,387 and evaluated on all 2,848 F02 clips. We repeated the sampling with three seeds. Every model saw the same clips for a given draw, and each larger training subset included the smaller subsets.
+We held out each site in turn for testing and used **150, 600, 2,400 or all available labeled clips** from the other three sites combined for training. The full training set ranged from 8,849 to 12,387 clips, depending on the held-out site. We used three random seeds to order the training clips. Every model saw the same clips for a given draw, and each larger training subset included the smaller subsets.
 
 We sampled 16 evenly spaced frames per clip and kept the [seven pretrained encoders](reproducibility/README.md#video-encoders) frozen. For each encoder, we averaged its final patch features across space and time to obtain one vector per clip. We fit a separate linear ridge classifier to each set of vectors using the same settings. Only the classifier used the behavior labels.
 
 ## Results and Discussion
 
-Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight.
+Our primary metric was **mean macro-F1**. We averaged F1 across the behaviors present at each test site, then averaged the three draws within each site and gave all four sites equal weight. With all training clips included, changing their order left every prediction unchanged.
 
 ![Dot plot of mean macro-F1 for seven video foundation models. All seven improved as the number of labeled clips increased from 150 to 600, 2,400 and the full training set.](figures/figure-2-model-comparison.svg)
 
 *Figure 2. Mean macro-F1 (%) across four held-out sites by model and number of labeled training clips. B and L denote Base and Large.*
 
-V-JEPA-L had the highest mean macro-F1 with 600 labels and with all available labels. V-JEPA 2.1-B led with 150 and 2,400 labels. At 600 labels the two models were separated by just **0.36 percentage points**. The difference changed direction in one of the three paired draws, so the results give little reason to favor one of these two models consistently.
+All seven models improved as the number of labeled training clips increased. V-JEPA 2.1-B led with 150 and 2,400 clips, while V-JEPA-L led with 600. With the full training set, **V-JEPA-L achieved the highest mean macro-F1 (46.51%)**, followed by V-JEPA 2.1-B (45.40%) and VideoMAE V2-B (45.25%).
 
-![Macro-F1 by held-out site for seven encoders trained with 600 clips. V-JEPA 2.1-B leads at JARTU, V-JEPA-L at F02 and F04, and VideoMAE V2-B at F03.](figures/figure-3-held-out-sites.svg)
+![Macro-F1 by held-out site using all labeled clips from the other three sites. V-JEPA-L leads at JARTU, F02 and F04. VideoMAE V2-B leads at F03.](figures/figure-3-held-out-sites.svg)
 
 *Figure 3. Wing-flapping examples and macro-F1 scores across all observed behaviors at each held-out site.*
 
-We used **worst-site macro-F1** as a secondary metric to check whether a high average concealed poor performance at one site. For each model and label budget, we took the lowest of the four site scores after averaging the three draws within each site. With 600 labels, VideoMAE V2-B ranked third on average but had the highest worst-site score. Both VideoMAE V2-B and V-JEPA-L scored lowest on F03, where VideoMAE V2-B reached 28.08% and V-JEPA-L reached 25.01%.
+V-JEPA-L led at JARTU, F02 and F04. **F03 was the lowest-scoring site for six of the seven models** and the highest-scoring site for VideoMAE V2-B. On F03, VideoMAE V2-B achieved 47.09% macro-F1 compared with 34.17% for V-JEPA-L.
 
-VideoMAE V2-B also had the highest worst-site score with 2,400 labels (37.03%) and all available labels (43.15%). It led on F03 at every label count.
+The [behavior-level results](reproducibility/results/behaviors.csv) show that VideoMAE V2-B outscored V-JEPA-L on 12 of the 15 behaviors at F03. Litter scratching, feeding and head scratching together accounted for 51% of the gap in macro-F1. The largest difference was in litter scratching (388 labeled examples), with F1 scores of 46.78% for VideoMAE V2-B and 8.85% for V-JEPA-L.
 
-The [behavior-level results](reproducibility/results/behaviors.csv) help explain the F03 difference. With all available training labels, VideoMAE V2-B scored 47.09% on F03 and V-JEPA-L scored 34.17%. On the 388 litter-scratching clips, their class F1 scores were 46.78% and 8.85%, respectively. That single behavior accounted for 2.53 percentage points of the overall gap.
+Our secondary metric, **worst-site macro-F1**, was each model’s lowest score across the four sites. VideoMAE V2-B ranked third on average but had the highest worst-site score (43.15% at F04). Its best and worst sites differed by 3.94 percentage points, compared with 18.70 points for V-JEPA-L.
 
 ## Conclusion
 
-V-JEPA-L and V-JEPA 2.1-B each achieved the highest mean macro-F1 at two of the four label budgets. Their rankings varied with the number of labeled clips and the site held out for testing. Four sites provide limited evidence about new farms. Fine-tuning or a classifier that learns to weight frames could also change these rankings.
+With all training labels available, V-JEPA-L performed best on average and VideoMAE V2-B performed most consistently across sites. These findings cover four sites and frozen encoders with linear classifiers. Testing on additional farms or fine-tuning the encoders could change the rankings.
 
 ## Reproducibility
 
-Run `python reproducibility/check_results.py` to verify the scores in Figure 2 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
+Run `python reproducibility/check_results.py` to verify the scores in Figures 2 and 3 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
 
 *ChickenAct frames and adapted data are credited to Amirivojdan et al. and shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [data credits and figure sources](reproducibility/README.md#data-credits-and-figure-sources).*

@@ -6,9 +6,10 @@ import io
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from protocol import BUDGETS, CLIPS, MODELS, RESULTS, SITES, SIZES, WORK, require, splits
+from protocol import BUDGETS, CLIPS, MODELS, RESULTS, SITES, SIZES, WORK, count, require, splits
 
 SCORE_FIGURE = "figure-2-model-comparison.svg"
+SITE_FIGURE = "figure-3-held-out-sites.svg"
 INK = "#122f35"
 GREEN = "#006652"
 MUTED = "#536e74"
@@ -125,31 +126,38 @@ def comparison(scores):
 
 def by_site(frames):
     with (RESULTS/"summary.csv").open(encoding="utf8") as f:
-        values = {r["model"]: r for r in csv.DictReader(f) if r["budget"] == "600"}
-    f = Figure(1160, 638, "Macro-F1 by held-out site with 600 labeled training clips")
+        values = {r["model"]: r for r in csv.DictReader(f) if r["budget"] == "all"}
+    require(values.keys() == MODELS.keys(), "Missing full-training results for Figure 3")
+    f = Figure(1160, 672, "Macro-F1 by held-out site using all labeled clips from the other three sites")
     f.text(26, 49, "Held-out site", 27, INK, 700, "start")
     f.text(26, 102, "Wing flapping", 22, GREEN, 600, "start")
     f.text(26, 133, "One example", 22, MUTED, 400, "start")
     f.text(26, 160, "from each site", 22, MUTED, 400, "start")
-    f.text(26, 220, "Test clips", 22, MUTED, 500, "start")
-    f.rect(25, 238, 1109, 1.5, LINE)
-    f.text(26, 274, "Macro-F1 (%)", 24, INK, 700, "start")
-    f.text(283, 274, "600 labeled training clips", 22, MUTED, 500, "start")
+    f.text(26, 220, "Training clips", 22, MUTED, 500, "start")
+    f.text(26, 254, "Test clips", 22, MUTED, 500, "start")
+    f.rect(25, 272, 1109, 1.5, LINE)
+    f.text(26, 308, "Macro-F1 (%)", 24, INK, 700, "start")
+    f.text(283, 308, "Trained on all labeled clips from the other three sites", 22, MUTED, 500, "start")
     ordered = sorted(values, key=lambda n: -float(values[n]["macro_f1_pct"]))
+    f.svg.append('<g id="models">')
     for k, model in enumerate(ordered):
-        y = 290+47*k
+        y = 324+47*k
         f.text(26, y+29, MODELS[model], 22, INK, 600, "start")
+    f.svg.append("</g>")
     for j, (site, (idx, frame)) in enumerate(zip(SITES, [(15182, 8), (14980, 2), (15012, 6), (437, 0)])):
+        f.svg.append(f'<g id="{site}">')
         x = 282 + j*214
         f.text(x+104, 38, site, 24, INK, 700)
         f.photo(x+36, 51, 136, frames[idx, frame])
-        f.text(x+104, 220, f"{SIZES[site]:,}", 22, MUTED)
+        f.text(x+104, 220, f"{count(site, 'all'):,}", 22, MUTED)
+        f.text(x+104, 254, f"{SIZES[site]:,}", 22, MUTED)
         best = max(float(r[site]) for r in values.values())
         for k, model in enumerate(ordered):
             v = float(values[model][site])
-            y = 290+47*k
+            y = 324+47*k
             f.rect(x, y, 208, 42, GREEN if v == best else (MINT if k % 2 == 0 else "#f5f8f8"))
             f.text(x+104, y+29, f"{v:.2f}", 22, WHITE if v == best else INK, 700 if v == best else 400)
+        f.svg.append("</g>")
     return f.to_svg()
 
 
@@ -175,7 +183,7 @@ def main():
         require(rows[i]["group"] == site and rows[i]["behavior"] == "wing_flapping",
                 "Wrong demonstration clip")
     (args.output/"figure-1-workflow.svg").write_text(workflow(frames), encoding="utf8", newline="\n")
-    (args.output/"figure-3-held-out-sites.svg").write_text(by_site(frames), encoding="utf8", newline="\n")
+    (args.output/SITE_FIGURE).write_text(by_site(frames), encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":
