@@ -102,7 +102,7 @@ python -m playwright install chromium
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 reads the two predictions from draw 234 at 600 labels. Figure 2 reads the full site scores at the same budget.
+The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the workflow shared by all seven models. The mean and minimum across sites correspond to `macro_f1_pct` and `worst_site_pct` in [summary.csv](results/summary.csv). Figure 2 uses the four site scores at 600 training labels.
 
 ## Data credits and figure sources
 

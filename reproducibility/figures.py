@@ -1,8 +1,7 @@
-"""Rebuild the two README figures from the frame cache and published predictions."""
+"""Rebuild the two README figures from the frame cache and published site scores."""
 import argparse
 import base64
 import csv
-import gzip
 import io
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -55,17 +54,10 @@ class Figure:
         page.close()
 
 
-def example(model):
-    with gzip.open(RESULTS/"predictions"/(model+".csv.gz"), "rt", encoding="utf8") as f:
-        raw = next(r["pred_600"] for r in csv.DictReader(f)
-                   if r["draw"] == "234" and r["clip_id"] == "15182")
-    return raw.replace("_", " ").capitalize()
-
-
 def workflow(frames):
     f = Figure(1240, 354)
     for j, (x, end, name) in enumerate([(17, 426, "Sample a video"), (481, 794, "Classify the clip"),
-                                        (858, 1223, "Compare predictions")], 1):
+                                        (858, 1223, "Compare seven models")], 1):
         f.text(x, 40, f"0{j}", 23, GREEN, 500, "start")
         f.text(x+40, 40, name, 27, INK, 700, "start")
         f.rect(x, 59, end-x, 1.5, LINE)
@@ -86,10 +78,10 @@ def workflow(frames):
     f.path("M818 278 V151 Q818 138 831 138 H840")
     for y in (138, 278):
         f.path(f"M839 {y-7} l12 7 l-12 7 Z", fill=MUTED, width=0)
-    for y, model, tint, color in [(91, "vjepa-l", MINT, GREEN), (232, "vjepa21-b", SKY, BLUE)]:
+    for y, metric, tint, color in [(91, "Mean macro-F1", MINT, GREEN),
+                                   (232, "Worst-site macro-F1", SKY, BLUE)]:
         f.rect(858, y, 365, 96, tint)
-        f.text(1040, y+34, MODELS[model], 20, INK, 500)
-        f.text(1040, y+74, example(model), 28, color, 700)
+        f.text(1040, y+56, metric, 24, color, 700)
     return f
 
 

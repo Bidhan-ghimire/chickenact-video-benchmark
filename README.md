@@ -1,8 +1,8 @@
 # Benchmarking Video Foundation Models for Chicken Behavior Recognition Across Farms
 
-![Three frames of a chicken flapping its wings, the frozen encoder and linear classifier, and two predictions for the same clip. V-JEPA-L predicts wing flapping and V-JEPA 2.1-B predicts stretching.](figures/figure-1-workflow.png)
+![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean and worst-site macro-F1.](figures/figure-1-workflow.png)
 
-*Figure 1. Three sampled frames show a chicken flapping its wings at JARTU, the held-out site. We trained a separate linear classifier for each frozen encoder using the same 600 labeled clips from the other three sites. Both predictions come from the first training draw.*
+*Figure 1. Three of the 16 sampled frames are shown. At each label budget, we trained a separate linear classifier for each of the seven frozen encoders using the same training clips. We compared each model’s average and lowest macro-F1 across the four held-out sites.*
 
 **How well can a video model recognize chicken behavior on a farm it has never seen during classifier training?** A camera mounted above a research pen and one placed near floor level in a poultry house can capture very different views of the same behavior. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
 
