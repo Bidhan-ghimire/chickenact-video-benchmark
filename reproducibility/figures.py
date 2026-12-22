@@ -69,13 +69,11 @@ def workflow(frames):
         f.text(x, 40, f"0{j}", 23, GREEN, 500, "start")
         f.text(x+40, 40, name, 27, INK, 700, "start")
         f.rect(x, 59, end-x, 1.5, LINE)
-    f.text(221, 99, "16 frames from one JARTU clip", 21)
+    f.text(221, 111, "16 evenly spaced frames per clip", 21)
     for i, j in enumerate((0, 9, 15)):
         x = 17 + 139*i
-        f.photo(x, 118, 131, frames[15182, j])
-        f.text(x+65.5, 274, f"Frame {j+1}", 18, MUTED)
-    f.text(199, 322, "True label", 20, MUTED, 400, "end")
-    f.text(214, 322, "Wing flapping", 22, INK, 700, "start")
+        f.photo(x, 135, 131, frames[15182, j])
+        f.text(x+65.5, 296, f"Frame {j+1}", 18, MUTED)
     f.path("M434 153 H462")
     f.path("M461 146 L473 153 L461 160 Z", fill=MUTED, width=0)
     f.rect(481, 91, 313, 88, INK)
