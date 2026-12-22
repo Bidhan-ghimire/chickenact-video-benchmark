@@ -2,7 +2,7 @@
 
 ![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean macro-F1 across four held-out sites.](figures/figure-1-workflow.png)
 
-*Figure 1. Three of the 16 sampled frames are shown. At each label budget, we trained a separate linear classifier for each of the seven frozen encoders using the same training clips. We compared the models by their mean macro-F1 across the four held-out sites.*
+*Figure 1. Experimental workflow for comparing seven video foundation models for cross-farm chicken behavior recognition.*
 
 **How well can a video model recognize chicken behavior on a farm it has never seen during classifier training?** A camera mounted above a research pen and one placed near floor level in a poultry house can capture very different views of the same behavior. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
 
