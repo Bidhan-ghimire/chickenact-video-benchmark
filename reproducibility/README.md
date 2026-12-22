@@ -102,7 +102,7 @@ python -m playwright install chromium
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the workflow shared by all seven models. The mean and minimum across sites correspond to `macro_f1_pct` and `worst_site_pct` in [summary.csv](results/summary.csv). Figure 2 uses the four site scores at 600 training labels.
+The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow and the primary metric, mean macro-F1 across sites (`macro_f1_pct` in [summary.csv](results/summary.csv)). Figure 2 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
 
 ## Data credits and figure sources
 

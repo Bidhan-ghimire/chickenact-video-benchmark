@@ -1,8 +1,8 @@
 # Benchmarking Video Foundation Models for Chicken Behavior Recognition Across Farms
 
-![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean and worst-site macro-F1.](figures/figure-1-workflow.png)
+![Workflow for seven video models. Sample 16 evenly spaced frames per clip, classify the frozen encoder features with a linear classifier, then compare mean macro-F1 across four held-out sites.](figures/figure-1-workflow.png)
 
-*Figure 1. Three of the 16 sampled frames are shown. At each label budget, we trained a separate linear classifier for each of the seven frozen encoders using the same training clips. We compared each model’s average and lowest macro-F1 across the four held-out sites.*
+*Figure 1. Three of the 16 sampled frames are shown. At each label budget, we trained a separate linear classifier for each of the seven frozen encoders using the same training clips. We compared the models by their mean macro-F1 across the four held-out sites.*
 
 **How well can a video model recognize chicken behavior on a farm it has never seen during classifier training?** A camera mounted above a research pen and one placed near floor level in a poultry house can capture very different views of the same behavior. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
 
@@ -16,7 +16,7 @@ We sampled 16 evenly spaced frames per clip and kept the [seven pretrained encod
 
 ## Results and Discussion
 
-**Table 1. Chicken behavior recognition on held-out sites.** We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight. Bold values mark the highest score in each column. B and L denote Base and Large.
+**Table 1. Chicken behavior recognition on held-out sites.** Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight. Bold values mark the highest score in each column. B and L denote Base and Large.
 
 | Video foundation model | 150 clips | 600 clips | 2,400 clips | All training clips |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,13 +34,15 @@ V-JEPA-L had the highest mean macro-F1 with 600 labels and with all available la
 
 *Figure 2. Examples of wing flapping from the four sites and macro-F1 across all supported behaviors at each site. Dark green marks the highest score in each column. The images illustrate differences in the footage. All test clips contributed to the scores.*
 
-The model choice changed when we considered performance at the weakest site. With 600 labels, **VideoMAE V2-B** ranked third on average but achieved the highest minimum score across sites (28.08%). V-JEPA-L fell to 25.01% on F03. VideoMAE V2-B led on F03 at every label count.
+We used **worst-site macro-F1** as a secondary metric to check whether a high average concealed poor performance at one site. For each model and label budget, we took the lowest of the four site scores after averaging the three draws within each site. With 600 labels, VideoMAE V2-B ranked third on average but had the highest worst-site score. Both VideoMAE V2-B and V-JEPA-L scored lowest on F03, where VideoMAE V2-B reached 28.08% and V-JEPA-L reached 25.01%.
+
+VideoMAE V2-B also had the highest worst-site score with 2,400 labels (37.03%) and all available labels (43.15%). It led on F03 at every label count.
 
 The [behavior-level results](reproducibility/results/behaviors.csv) help explain the F03 difference. With all available training labels, VideoMAE V2-B scored 47.09% on F03 and V-JEPA-L scored 34.17%. On the 388 litter-scratching clips, their class F1 scores were 46.78% and 8.85%, respectively. That single behavior accounted for 2.53 percentage points of the overall gap.
 
 ## Conclusion
 
-For a new farm, the choice depends on how much weight we give to performance at the weakest site. V-JEPA-L and V-JEPA 2.1-B led on average across the four label counts. VideoMAE V2-B had the highest minimum site score with 600, 2,400 and all available labels. Four sites provide limited evidence about new farms. Fine-tuning or a classifier that learns to weight frames could also change these rankings.
+V-JEPA-L and V-JEPA 2.1-B each achieved the highest mean macro-F1 at two of the four label budgets. Their rankings varied with the number of labeled clips and the site held out for testing. Four sites provide limited evidence about new farms. Fine-tuning or a classifier that learns to weight frames could also change these rankings.
 
 ## Reproducibility
 

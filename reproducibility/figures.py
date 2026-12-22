@@ -14,11 +14,9 @@ from protocol import CLIPS, HERE, MODELS, RESULTS, SITES, SIZES, WORK, require, 
 
 INK = "#122f35"
 GREEN = "#006652"
-BLUE = "#245ba3"
 MUTED = "#536e74"
 LINE = "#c8d9dc"
 MINT = "#e9f5ef"
-SKY = "#edf3fa"
 WHITE = "#ffffff"
 
 
@@ -74,14 +72,10 @@ def workflow(frames):
     f.path("M631 218 L638 231 L645 218 Z", fill=MUTED, width=0)
     f.rect(481, 232, 313, 96, MINT)
     f.text(637.5, 288, "Linear classifier", 24, GREEN, 700)
-    f.path("M794 278 H840")
-    f.path("M818 278 V151 Q818 138 831 138 H840")
-    for y in (138, 278):
-        f.path(f"M839 {y-7} l12 7 l-12 7 Z", fill=MUTED, width=0)
-    for y, metric, tint, color in [(91, "Mean macro-F1", MINT, GREEN),
-                                   (232, "Worst-site macro-F1", SKY, BLUE)]:
-        f.rect(858, y, 365, 96, tint)
-        f.text(1040, y+56, metric, 24, color, 700)
+    f.path("M794 280 H807 Q819 280 819 268 V222 Q819 210 831 210 H840")
+    f.path("M839 203 l12 7 l-12 7 Z", fill=MUTED, width=0)
+    f.rect(858, 162, 365, 96, MINT)
+    f.text(1040, 218, "Mean macro-F1", 24, GREEN, 700)
     return f
 
 
