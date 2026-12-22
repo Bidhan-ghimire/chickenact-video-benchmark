@@ -10,7 +10,7 @@ Use Python 3.12. No packages or downloads are needed for this step.
 python reproducibility/check_results.py
 ```
 
-The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices and checks the published CSVs and all 28 scores embedded in the Figure 2 PNG metadata. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
+The [checker](check_results.py) rebuilds the 12 training orders, checks that the test site is absent from each training set, and reads one prediction per model, clip, label count and draw. It reconstructs the confusion matrices and checks the published CSVs. It also regenerates Figure 2 from the 28 recalculated scores and compares the entire SVG with the published plot. The seven models produced **336 classifier fits** (7 models × 4 label counts × 4 sites × 3 draws). The checker also confirms that reordering all training clips left predictions unchanged.
 
 | File | What it contains |
 | --- | --- |
@@ -94,14 +94,13 @@ The original study reused the released V-JEPA-L features and extracted the other
 
 ## 5. Regenerate the figures
 
-To rebuild the Figure 2 dot plot from [summary.csv](results/summary.csv) without downloading any videos, run
+You can rebuild the Figure 2 dot plot from [summary.csv](results/summary.csv) with Python alone.
 
 ```sh
-python -m pip install matplotlib==3.10.8
 python reproducibility/figures.py --scores-only
 ```
 
-To rebuild all three figures, keep Matplotlib installed, prepare the frame cache as described in section 3 and install Playwright and Chromium.
+To rebuild all three figures, prepare the frame cache as described in section 3 and install Playwright and Chromium.
 
 ```sh
 python -m pip install playwright
@@ -109,7 +108,7 @@ python -m playwright install chromium
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes PNGs to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
+The [figure script](figures.py) writes Figures 1 and 3 as PNGs and Figure 2 as an SVG to `.work/figures/`. Fonts may vary by operating system. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size. Figure 3 uses the four site scores at 600 training labels. The lowest site score at each budget is recorded separately in `worst_site_pct` for the secondary analysis.
 
 ## Data credits and figure sources
 

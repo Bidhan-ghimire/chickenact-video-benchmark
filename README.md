@@ -23,9 +23,9 @@ We sampled 16 evenly spaced frames per clip and kept the [seven pretrained encod
 
 Our primary metric was **mean macro-F1**. We calculated macro-F1 over the behaviors present at each test site, averaged the three draws within each site, then gave each site equal weight.
 
-![Dot plot of mean macro-F1 for seven video foundation models. All seven improved as the number of labeled clips increased from 150 to 600, 2,400 and the full training set.](figures/figure-2-model-comparison.png)
+![Dot plot of mean macro-F1 for seven video foundation models. All seven improved as the number of labeled clips increased from 150 to 600, 2,400 and the full training set.](figures/figure-2-model-comparison.svg)
 
-*Figure 2. Mean macro-F1 across four held-out sites by model and number of labeled training clips. B and L denote Base and Large.* [View scores (CSV)](reproducibility/results/summary.csv)
+*Figure 2. Mean macro-F1 (%) across four held-out sites by model and number of labeled training clips. B and L denote Base and Large.*
 
 V-JEPA-L had the highest mean macro-F1 with 600 labels and with all available labels. V-JEPA 2.1-B led with 150 and 2,400 labels. At 600 labels the two models were separated by just **0.36 percentage points**. The difference changed direction in one of the three paired draws, so the results give little reason to favor one of these two models consistently.
 

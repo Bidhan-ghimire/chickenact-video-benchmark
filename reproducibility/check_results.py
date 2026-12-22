@@ -1,4 +1,4 @@
-"""Recompute the study scores and verify the data embedded in the README dot plot."""
+"""Recompute the study scores and verify the README dot plot against the saved predictions."""
 import argparse
 import csv
 import gzip
@@ -6,9 +6,8 @@ import io
 from pathlib import Path
 from statistics import mean, stdev
 
+from figures import SCORE_FIGURE, comparison
 from protocol import BUDGETS, CLIPS, HERE, MODELS, RESULTS, SEEDS, SITES, count, require, splits
-
-SCORE_FIGURE = "figure-2-model-comparison.png"
 
 
 def matrices(directory, model, rows, labels):
@@ -125,10 +124,10 @@ def main():
     original = (HERE.parent/"README.md").read_text(encoding="utf8")
     image = Path("figures") / SCORE_FIGURE
     require(f"]({image.as_posix()})" in original, "README is missing the dot plot")
-    # Matplotlib writes an ASCII Description as an uncompressed PNG tEXt chunk.
-    description = b"Description\0" + table(baseline).encode("ascii")
-    require(description in (HERE.parent/image).read_bytes(),
-            "Figure 2 data do not match the saved predictions")
+    # Use summary.csv precision to reproduce the exact SVG, including marker positions.
+    plotted = {key: round(value, 6) for key, value in baseline.items()}
+    require((HERE.parent/image).read_text(encoding="utf8") == comparison(plotted),
+            "Figure 2 does not match the saved predictions")
     print(table(baseline))
     print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} plotted scores and all behavior scores.")
     if args.compare:

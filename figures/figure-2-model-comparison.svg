@@ -1,0 +1,141 @@
+<svg width="960" height="480" viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" style="display:block;font-variant-numeric:tabular-nums">
+<rect x="0" y="0" width="960" height="480" fill="#ffffff"/>
+<title>Mean macro-F1 across four held-out sites by model and training set size</title>
+<path d="M186.0 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="186.0" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">15%</text>
+<path d="M292.29 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="292.29" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">20%</text>
+<path d="M398.57 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="398.57" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">25%</text>
+<path d="M504.86 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="504.86" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">30%</text>
+<path d="M611.14 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="611.14" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">35%</text>
+<path d="M717.43 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="717.43" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">40%</text>
+<path d="M823.71 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="823.71" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">45%</text>
+<path d="M930.0 9 V436" fill="none" stroke="#d4e0e3" stroke-width="1.4"/>
+<text x="930.0" y="464" font-size="18" fill="#536e74" font-weight="400" text-anchor="middle">50%</text>
+<g id="vjepa-l">
+<text x="14" y="42" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">V-JEPA-L</text>
+<path d="M317.81 44 H855.91" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="289.81" y="11" width="56" height="23" fill="#ffffff"/>
+<text x="317.81" y="29" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">21.20</text>
+<g transform="translate(317.81 44)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="527.46" y="11" width="56" height="23" fill="#ffffff"/>
+<text x="555.46" y="29" font-size="19" fill="#122f35" font-weight="700" text-anchor="middle">32.38</text>
+<g transform="translate(555.46 44)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="671.97" y="11" width="56" height="23" fill="#ffffff"/>
+<text x="699.97" y="29" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">39.18</text>
+<g transform="translate(699.97 44)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="827.91" y="11" width="56" height="23" fill="#ffffff"/>
+<text x="855.91" y="29" font-size="19" fill="#122f35" font-weight="700" text-anchor="middle">46.51</text>
+<g transform="translate(855.91 44)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="vjepa21-b">
+<text x="14" y="104" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">V-JEPA 2.1-B</text>
+<path d="M352.48 106 H832.12" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="324.48" y="73" width="56" height="23" fill="#ffffff"/>
+<text x="352.48" y="91" font-size="19" fill="#122f35" font-weight="700" text-anchor="middle">22.83</text>
+<g transform="translate(352.48 106)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="519.74" y="73" width="56" height="23" fill="#ffffff"/>
+<text x="547.74" y="91" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">32.02</text>
+<g transform="translate(547.74 106)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="678.92" y="73" width="56" height="23" fill="#ffffff"/>
+<text x="706.92" y="91" font-size="19" fill="#122f35" font-weight="700" text-anchor="middle">39.51</text>
+<g transform="translate(706.92 106)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="804.12" y="73" width="56" height="23" fill="#ffffff"/>
+<text x="832.12" y="91" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">45.40</text>
+<g transform="translate(832.12 106)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="videomaev2-b">
+<text x="14" y="166" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">VideoMAE V2-B</text>
+<path d="M295.7 168 H829.07" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="267.7" y="135" width="56" height="23" fill="#ffffff"/>
+<text x="295.7" y="153" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">20.16</text>
+<g transform="translate(295.7 168)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="488.18" y="135" width="56" height="23" fill="#ffffff"/>
+<text x="516.18" y="153" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">30.53</text>
+<g transform="translate(516.18 168)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="655.78" y="135" width="56" height="23" fill="#ffffff"/>
+<text x="683.78" y="153" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">38.42</text>
+<g transform="translate(683.78 168)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="801.07" y="135" width="56" height="23" fill="#ffffff"/>
+<text x="829.07" y="153" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">45.25</text>
+<g transform="translate(829.07 168)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="vjepa2-l">
+<text x="14" y="228" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">V-JEPA 2-L</text>
+<path d="M274.83 230 H766.53" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="246.83" y="197" width="56" height="23" fill="#ffffff"/>
+<text x="274.83" y="215" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">19.18</text>
+<g transform="translate(274.83 230)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="435.69" y="197" width="56" height="23" fill="#ffffff"/>
+<text x="463.69" y="215" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">28.06</text>
+<g transform="translate(463.69 230)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="594.49" y="197" width="56" height="23" fill="#ffffff"/>
+<text x="622.49" y="215" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">35.53</text>
+<g transform="translate(622.49 230)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="738.53" y="197" width="56" height="23" fill="#ffffff"/>
+<text x="766.53" y="215" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">42.31</text>
+<g transform="translate(766.53 230)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="videomae-b">
+<text x="14" y="290" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">VideoMAE-B</text>
+<path d="M248.64 292 H666.52" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="220.64" y="259" width="56" height="23" fill="#ffffff"/>
+<text x="248.64" y="277" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">17.95</text>
+<g transform="translate(248.64 292)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="398.47" y="259" width="56" height="23" fill="#ffffff"/>
+<text x="426.47" y="277" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">26.31</text>
+<g transform="translate(426.47 292)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="519.82" y="259" width="56" height="23" fill="#ffffff"/>
+<text x="547.82" y="277" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">32.02</text>
+<g transform="translate(547.82 292)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="638.52" y="259" width="56" height="23" fill="#ffffff"/>
+<text x="666.52" y="277" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">37.61</text>
+<g transform="translate(666.52 292)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="internvideo2-b">
+<text x="14" y="352" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">InternVideo2-B</text>
+<path d="M238.5 354 H587.21" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="210.5" y="321" width="56" height="23" fill="#ffffff"/>
+<text x="238.5" y="339" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">17.47</text>
+<g transform="translate(238.5 354)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="364.44" y="321" width="56" height="23" fill="#ffffff"/>
+<text x="392.44" y="339" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">24.71</text>
+<g transform="translate(392.44 354)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="468.39" y="321" width="56" height="23" fill="#ffffff"/>
+<text x="496.39" y="339" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">29.60</text>
+<g transform="translate(496.39 354)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="559.21" y="321" width="56" height="23" fill="#ffffff"/>
+<text x="587.21" y="339" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">33.87</text>
+<g transform="translate(587.21 354)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<g id="videoprism-b">
+<text x="14" y="414" font-size="20" fill="#122f35" font-weight="600" text-anchor="start">VideoPrism-B</text>
+<path d="M226.52 416 H566.11" fill="none" stroke="#b6cace" stroke-width="2.5"/>
+<rect x="198.52" y="383" width="56" height="23" fill="#ffffff"/>
+<text x="226.52" y="401" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">16.91</text>
+<g transform="translate(226.52 416)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<rect x="357.2" y="383" width="56" height="23" fill="#ffffff"/>
+<text x="385.2" y="401" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">24.37</text>
+<g transform="translate(385.2 416)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<rect x="465.81" y="383" width="56" height="23" fill="#ffffff"/>
+<text x="493.81" y="401" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">29.48</text>
+<g transform="translate(493.81 416)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<rect x="538.11" y="383" width="56" height="23" fill="#ffffff"/>
+<text x="566.11" y="401" font-size="19" fill="#122f35" font-weight="400" text-anchor="middle">32.88</text>
+<g transform="translate(566.11 416)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+</g>
+<rect x="728" y="253" width="192" height="171" fill="#ffffff"/>
+<g transform="translate(746 275)" stroke="white" stroke-width="1.5"><circle r="7.5" fill="#3261a5"/></g>
+<text x="765" y="281" font-size="19" fill="#122f35" font-weight="500" text-anchor="start">150 clips</text>
+<g transform="translate(746 317)" stroke="white" stroke-width="1.5"><rect x="-7" y="-7" width="14" height="14" fill="#007663"/></g>
+<text x="765" y="323" font-size="19" fill="#122f35" font-weight="500" text-anchor="start">600 clips</text>
+<g transform="translate(746 359)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 7 H-9 Z" fill="#b34a12"/></g>
+<text x="765" y="365" font-size="19" fill="#122f35" font-weight="500" text-anchor="start">2,400 clips</text>
+<g transform="translate(746 401)" stroke="white" stroke-width="1.5"><path d="M0 -9 L9 0 L0 9 L-9 0 Z" fill="#6f449f"/></g>
+<text x="765" y="407" font-size="19" fill="#122f35" font-weight="500" text-anchor="start">All training clips</text>
+</svg>
