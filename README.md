@@ -4,7 +4,7 @@
 
 *Figure 1. Experimental workflow for comparing seven video foundation models for cross-farm chicken behavior recognition.*
 
-**How well can video foundation models recognize chicken behavior on farms excluded from classifier training?** A camera mounted above a research pen and one placed near floor level in a poultry house can capture very different views of the same behavior. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
+**How well can video foundation models recognize chicken behavior on farms excluded from classifier training?** The same chicken behavior may appear different across farms due to variations in environmental and recording conditions, making it difficult for models to recognize behaviors in unfamiliar settings. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
 
 ## Materials and Methods
 
