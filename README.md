@@ -11,6 +11,8 @@
 
 **How well can video foundation models recognize chicken behavior on farms excluded from classifier training?** The same chicken behavior may appear different across farms due to variations in environmental and recording conditions, making it difficult for models to recognize behaviors in unfamiliar settings. We compared seven pretrained video foundation models across four sites and measured how much their performance changed as we increased the number of labeled training clips.
 
+[Amirivojdan et al.](https://doi.org/10.1016/j.compag.2026.112771) evaluated cross-farm chicken behavior recognition by fine-tuning pretrained video models on ChickenAct. We investigated how well the representations learned during pretraining transfer to chicken behavior recognition without further adaptation of the video encoders, particularly when labeled data are limited.
+
 ## Materials and Methods
 
 We used [ChickenAct](https://doi.org/10.5281/zenodo.20672799), the behavior recognition dataset in [ChickenVerse](https://github.com/amirivojdan/ChickenVerse). Each clip shows a focal chicken and has one of 15 behavior labels. After removing redundant copies and excluding identical clips with conflicting labels, we retained **15,235 of 15,250 clips**. The authors identify five farm collections. Two come from the same University of Tennessee research pens (JARTU), so we kept them together and evaluated four site groups.
