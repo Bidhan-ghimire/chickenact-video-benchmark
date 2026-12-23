@@ -1,6 +1,6 @@
 # Reproducing the ChickenAct benchmark
 
-You can verify [the scores in Figures 2 and 3](../README.md#results-and-discussion) from the saved predictions with Python alone. Repeating the experiment from the videos also requires the original dataset, pretrained weights and a GPU. Run all commands from the repository root.
+You can verify [the scores in Figures 2–4](../README.md#results-and-discussion) from the saved predictions with Python alone. Repeating the experiment from the videos also requires the original dataset, pretrained weights and a GPU. Run all commands from the repository root.
 
 ## 1. Check the published scores
 
@@ -21,6 +21,9 @@ The [checker](check_results.py) rebuilds the 12 training orders, checks that the
 | [by_draw.csv](results/by_draw.csv) | Training size, test size, behavior coverage, macro-F1 and accuracy for each fit. |
 | [behaviors.csv](results/behaviors.csv) | Test support, F1 and recall for every behavior by model, label count and site. An empty value means a behavior is absent at that site. |
 | [compute.csv](results/compute.csv) | Feature dimensions, checksums and measured timings. V-JEPA-L reused verified frozen features, so its new extraction fields are empty. |
+| [Temporal predictions](results/temporal) | Three compressed CSVs pairing each original prediction with predictions for the same clip after shuffling, repeating one frame or removing color. |
+| [Temporal scores](results/temporal/summary.csv) | Macro-F1 at each site, the four-site mean and its change from the original in percentage points. |
+| [Temporal behavior scores](results/temporal/behaviors.csv) | Example counts, F1, change in F1 and recall for each model, site, input and behavior. |
 
 ## 2. Understand the splits
 
@@ -92,25 +95,51 @@ The comparison command reports differences from the saved scores in percentage p
 
 The original study reused the released V-JEPA-L features and extracted the other six video encoders for this comparison. The packaged CPU classifier reproduced all 336 saved fits from their frozen vectors. The full extraction command regenerates features for all seven models.
 
-## 5. Regenerate the figures
+## 5. Temporal sensitivity
 
-You can rebuild the Figure 2 dot plot from [summary.csv](results/summary.csv) with Python alone.
+We selected the three models with the highest four-site mean macro-F1 using all training labels. We examined F03 separately because VideoMAE V2-B led there while V-JEPA-L led at the other three sites. F03 is part of the four-site mean. This is an exploratory analysis of the same test clips.
+
+For each model and held-out site, we fit the ridge classifier on all original training clips in the order given by seed 234. We verified that its predictions matched all three published training orders. We kept the encoder, feature centering and classifier fixed across four inputs.
+
+| Test input | Construction |
+| --- | --- |
+| Original video | Reuse the original features for the 16 sampled frames. |
+| Shuffled frames | In clip ID order, draw one permutation per clip with `numpy.random.default_rng(234)` and `permutation(16)`. Use the same permutation for all three models. |
+| Repeated frame | Use 16 copies of the eighth sampled frame. This removes motion and the other views of the bird. |
+| Grayscale | Keep the original order. Replace each RGB channel with `(299R + 587G + 114B + 500) // 1000` before normalization. |
+
+The [checker](check_results.py) matches all 45,705 original predictions to the full training results by clip ID, recomputes the scores for all four inputs and regenerates Figure 4. For the walking example, filter [VideoMAE V2-B predictions](results/temporal/videomaev2-b.csv.gz) to `site=F03` and `behavior=walking`. Count the labels in the `original` and `shuffled` columns. We calculated differences before rounding the displayed scores.
+
+To repeat the [sensitivity experiment](temporal_sensitivity.py) after section 3, run the following commands.
+
+```sh
+python reproducibility/temporal_sensitivity.py prepare
+python reproducibility/temporal_sensitivity.py evaluate
+```
+
+The first command verifies the frames and original feature hashes, fits each classifier twice on CPU and checks its predictions. The second runs the frozen encoders on the three altered inputs and scores them. It checks the original features on real batches from every site and requires identical repeated outputs on the warm-up batch. A different numerical environment may fail the exact checks. Results go to `.work/temporal_sensitivity/`. Use `python reproducibility/temporal_sensitivity.py report` to score cached features again without the GPU.
+
+## 6. Regenerate the figures
+
+You can rebuild Figures 2 and 4 from the published score tables with Python alone.
 
 ```sh
 python reproducibility/figures.py --scores-only
 ```
 
-To rebuild all three figures, prepare the frame cache as described in section 3. Figures 1 and 3 use NumPy and Pillow from [requirements.txt](requirements.txt).
+To rebuild all four figures, prepare the frame cache as described in section 3. Figures 1 and 3 use NumPy and Pillow from [requirements.txt](requirements.txt).
 
 ```sh
 python reproducibility/figures.py
 ```
 
-The [figure script](figures.py) writes three standalone SVGs to `.work/figures/`. Text and shapes remain scalable. Figures 1 and 3 embed the 224 × 224 frames from the cache as lossless PNGs. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size.
+The [figure script](figures.py) writes four standalone SVGs to `.work/figures/`. Text and shapes remain scalable. Figures 1 and 3 embed the 224 × 224 frames from the cache as lossless PNGs. Figure 1 illustrates the shared workflow. Figure 2 plots mean macro-F1 across sites (`macro_f1_pct`) at each training set size.
 
 Figure 3 uses the `all` rows of [summary.csv](results/summary.csv). Each column reports performance on the held-out site after the classifier used every labeled clip from the other three sites. The rows follow mean macro-F1 from highest to lowest. Dark green marks the highest score at each site. The lowest site score for each model is recorded in `worst_site_pct`.
 
 To measure how much a behavior contributes to the F03 macro-F1 gap, subtract V-JEPA-L’s F1 from VideoMAE V2-B’s F1 for that behavior and divide by 15, the number of observed behaviors. Litter scratching, feeding and head scratching contributed 6.60 percentage points of the 12.93-point gap. We used unrounded scores for these calculations.
+
+Figure 4 uses the `mean_macro_f1_pct` and `F03` columns in the [temporal scores](results/temporal/summary.csv). The two panels use the same scale. After shuffling, the same three behaviors contributed 1.45 points of the remaining 3.25-point gap.
 
 ## Data credits and figure sources
 

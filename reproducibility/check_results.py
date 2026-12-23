@@ -1,4 +1,4 @@
-"""Recompute the study scores and verify Figures 2 and 3 against the saved predictions."""
+"""Recompute the study scores and verify Figures 2–4 against the saved predictions."""
 import argparse
 import csv
 import gzip
@@ -7,8 +7,29 @@ from pathlib import Path
 from statistics import mean, stdev
 from xml.etree import ElementTree
 
-from figures import SCORE_FIGURE, SITE_FIGURE, comparison
-from protocol import BUDGETS, CLIPS, HERE, MODELS, RESULTS, SEEDS, SITES, SIZES, count, require, splits
+from protocol import (
+    BUDGETS,
+    CLIPS,
+    HERE,
+    MODELS,
+    RESULTS,
+    SEEDS,
+    SITES,
+    SIZES,
+    TEMPORAL_MODELS,
+    TEMPORAL_VIEWS,
+    count,
+    require,
+    splits,
+)
+
+from figures import (
+    SCORE_FIGURE,
+    SITE_FIGURE,
+    TEMPORAL_FIGURE,
+    comparison,
+    temporal_comparison,
+)
 
 
 def matrices(directory, model, rows, labels):
@@ -40,8 +61,8 @@ def metrics(cm):
     hit = [cm[i][i] for i in range(len(cm))]
     f1 = [200*h/(n+p) if n else None for h, n, p in zip(hit, support, predicted)]
     recall = [100*h/n if n else None for h, n in zip(hit, support)]
-    return dict(accuracy=100*sum(hit)/sum(support), macro=mean(v for v in f1 if v is not None),
-                support=support, f1=f1, recall=recall)
+    return {"accuracy": 100*sum(hit)/sum(support), "macro": mean(v for v in f1 if v is not None),
+                "support": support, "f1": f1, "recall": recall}
 
 
 def score(directory):
@@ -91,6 +112,43 @@ def score(directory):
             summary.append([name, budget, result, *site_scores, min(site_scores), mean(pooled),
                             mean(accuracy), stdev(by_draw) if budget != "all" else None, mean(shared)])
     return {"summary.csv": summary, "by_draw.csv": details, "behaviors.csv": classes}, observed
+
+
+def temporal_scores():
+    """Pair altered predictions with the original full-budget predictions by clip ID."""
+    rows, labels, _, _ = splits()
+    index = {label: i for i, label in enumerate(labels)}
+    summary = [["model", "view", "mean_macro_f1_pct", "change_pp", *SITES]]
+    behaviors = [["model", "site", "view", "behavior", "examples", "f1_pct", "change_pp", "recall_pct"]]
+    for model in TEMPORAL_MODELS:
+        cms = {(g, v): [[0]*len(labels) for _ in labels] for g in SITES for v in TEMPORAL_VIEWS}
+        originals = {}
+        with gzip.open(RESULTS/"temporal"/f"{model}.csv.gz", "rt", encoding="utf8") as f:
+            for r in csv.DictReader(f):
+                i = int(r["clip_id"])
+                require(0 <= i < CLIPS and i not in originals, f"Invalid temporal clip ID for {model}")
+                site, label = rows[i]["group"], rows[i]["behavior"]
+                require((r["site"], r["behavior"]) == (site, label), "Temporal split or label mismatch")
+                originals[i] = r["original"]
+                for v in TEMPORAL_VIEWS:
+                    cms[site, v][index[label]][index[r[v]]] += 1
+        require(len(originals) == CLIPS, f"Missing temporal predictions for {model}")
+        with gzip.open(RESULTS/"predictions"/f"{model}.csv.gz", "rt", encoding="utf8") as f:
+            for r in csv.DictReader(f):
+                require(originals[int(r["clip_id"])] == r["pred_all"], f"Original prediction changed for {model}")
+        scores = {key: metrics(cm) for key, cm in cms.items()}
+        reference = mean(scores[g, "original"]["macro"] for g in SITES)
+        for v in TEMPORAL_VIEWS:
+            values = [scores[g, v]["macro"] for g in SITES]
+            summary.append([model, v, mean(values), mean(values)-reference, *values])
+        for g in SITES:
+            for v in TEMPORAL_VIEWS:
+                s = scores[g, v]
+                for i, label in enumerate(labels):
+                    f1 = s["f1"][i]
+                    delta = f1-scores[g, "original"]["f1"][i] if f1 is not None else None
+                    behaviors.append([model, g, v, label, s["support"][i], f1, delta, s["recall"][i]])
+    return {"summary.csv": summary, "behaviors.csv": behaviors}
 
 
 def render_csv(rows):
@@ -149,9 +207,18 @@ def main():
             "Figure 2 does not match the saved predictions")
     require(f"](figures/{SITE_FIGURE})" in original, "README is missing the site comparison")
     verify_site_figure(HERE.parent/"figures"/SITE_FIGURE, files["summary.csv"])
+    temporal = temporal_scores()
+    for name, content in temporal.items():
+        require(render_csv(content) == (RESULTS/"temporal"/name).read_text(encoding="utf8"),
+                f"Mismatch in temporal/{name}")
+    inputs = csv.DictReader(io.StringIO(render_csv(temporal["summary.csv"])))
+    require(f"](figures/{TEMPORAL_FIGURE})" in original, "README is missing the temporal comparison")
+    require((HERE.parent/"figures"/TEMPORAL_FIGURE).read_text(encoding="utf8") == temporal_comparison(inputs),
+            "Figure 4 does not match the saved predictions")
     print(table(baseline))
     print(f"Verified {len(files['by_draw.csv'])-1} fits, {len(baseline)} mean scores, "
           f"{len(MODELS)*len(SITES)} full-training site scores and all behavior scores.")
+    print(f"Verified Figure 4 and {CLIPS*len(TEMPORAL_MODELS):,} sets of paired video predictions.")
     if args.compare:
         directory = args.compare.resolve()
         require(directory != RESULTS.resolve(), "Use a separate directory for new predictions")

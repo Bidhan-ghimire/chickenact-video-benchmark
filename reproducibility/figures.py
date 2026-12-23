@@ -3,13 +3,28 @@ import argparse
 import base64
 import csv
 import io
+from math import ceil
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from protocol import BUDGETS, CLIPS, MODELS, RESULTS, SITES, SIZES, WORK, count, require, splits
+from protocol import (
+    BUDGETS,
+    CLIPS,
+    MODELS,
+    RESULTS,
+    SITES,
+    SIZES,
+    TEMPORAL_MODELS,
+    TEMPORAL_VIEWS,
+    WORK,
+    count,
+    require,
+    splits,
+)
 
 SCORE_FIGURE = "figure-2-model-comparison.svg"
 SITE_FIGURE = "figure-3-held-out-sites.svg"
+TEMPORAL_FIGURE = "figure-4-temporal-sensitivity.svg"
 INK = "#122f35"
 GREEN = "#006652"
 MUTED = "#536e74"
@@ -20,9 +35,9 @@ WHITE = "#ffffff"
 
 class Figure:
     def __init__(self, width, height, title):
-        self.svg = [f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        self.svg = [(f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
                     'xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" '
-                    'style="display:block;font-variant-numeric:tabular-nums">']
+                    'style="display:block;font-variant-numeric:tabular-nums">')]
         self.rect(0, 0, width, height, WHITE)
         self.svg.append(f"<title>{escape(title)}</title>")
 
@@ -161,16 +176,61 @@ def by_site(frames):
     return f.to_svg()
 
 
+def temporal_comparison(records):
+    """Use the same zero-based scale for the four-site mean and the F03 follow-up."""
+    scores = {(r["model"], r["view"]): r for r in records}
+    require(set(scores) == {(n, v) for n in TEMPORAL_MODELS for v in TEMPORAL_VIEWS},
+            "Incomplete temporal comparison")
+    colors = {"vjepa-l": "#315e9e", "vjepa21-b": GREEN, "videomaev2-b": "#bd511e"}
+    inputs = {"original": "Original video", "shuffled": "Shuffled frames",
+              "repeated": "Repeated frame", "grayscale": "Grayscale"}
+    panels = [(202, "mean_macro_f1_pct", "Four-site mean"), (644, "F03", "F03")]
+    maximum = max(float(row[field]) for row in scores.values() for _, field, _ in panels)
+    limit = 10 * ceil(maximum/10)
+    width = 336
+    f = Figure(1060, 544, "Macro-F1 (%) on original and altered videos across four sites and at F03")
+    f.text(14, 33, "Macro-F1 (%)", 22, INK, 700, "start")
+    for x, model in zip((245, 496, 782), TEMPORAL_MODELS):
+        f.rect(x, 17, 25, 16, colors[model])
+        f.text(x+36, 33, MODELS[model], 21, INK, 600, "start")
+    f.rect(14, 53, 1030, 1.5, LINE)
+    for i, view in enumerate(TEMPORAL_VIEWS):
+        y = 106 + 102*i
+        f.text(14, y+44, inputs[view], 21, INK, 600, "start")
+        if i:
+            f.rect(14, y-14, 1030, 1, LINE)
+    for x, field, title in panels:
+        f.svg.append(f'<g id="{field}">')
+        f.text(x+width/2, 85, title, 23, INK, 700)
+        for tick in range(0, limit+1, 10):
+            t = x + round(width*tick/limit, 2)
+            f.path(f"M{t} 98 V498", "#abc0c5" if tick == 0 else "#e0e9eb", width=1.5)
+            f.text(t, 526, str(tick), 18, MUTED)
+        for i, view in enumerate(TEMPORAL_VIEWS):
+            for j, model in enumerate(TEMPORAL_MODELS):
+                y = 106 + 102*i + 28*j
+                value = float(scores[model, view][field])
+                length = round(width*value/limit, 2)
+                f.rect(x, y, length, 18, colors[model])
+                f.rect(x+length+4, y-3, 58, 24, WHITE)
+                f.text(x+length+8, y+16, f"{value:.2f}", 19, INK, 500, "start")
+        f.svg.append("</g>")
+    return f.to_svg()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", type=Path, default=WORK/"rgb.npy")
     parser.add_argument("--output", type=Path, default=WORK/"figures")
-    parser.add_argument("--scores-only", action="store_true", help="Render Figure 2 without video frames")
+    parser.add_argument("--scores-only", action="store_true", help="Render Figures 2 and 4 without video frames")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     with (RESULTS/"summary.csv").open(encoding="utf8") as f:
         scores = {(r["model"], r["budget"]): float(r["macro_f1_pct"]) for r in csv.DictReader(f)}
     (args.output/SCORE_FIGURE).write_text(comparison(scores), encoding="utf8", newline="\n")
+    with (RESULTS/"temporal"/"summary.csv").open(encoding="utf8") as f:
+        temporal = temporal_comparison(csv.DictReader(f))
+    (args.output/TEMPORAL_FIGURE).write_text(temporal, encoding="utf8", newline="\n")
     if args.scores_only:
         return
 

@@ -39,12 +39,24 @@ The [behavior-level results](reproducibility/results/behaviors.csv) show that Vi
 
 Our secondary metric, **worst-site macro-F1**, was each model’s lowest score across the four sites. VideoMAE V2-B ranked third on average but had the highest worst-site score (43.15% at F04). Its best and worst sites differed by 3.94 percentage points, compared with 18.70 points for V-JEPA-L.
 
+### Sensitivity to Temporal and Color Information
+
+We selected the three models with the highest mean macro-F1 using all training labels. We kept each classifier fixed and changed only the held-out clips. In separate tests, we shuffled the 16 frames, repeated the eighth frame 16 times, or converted all frames to grayscale in their original order.
+
+![Macro-F1 for the three leading models on original, shuffled, repeated-frame and grayscale clips. Shuffling lowers every model’s four-site mean and moves V-JEPA 2.1-B ahead of VideoMAE V2-B at F03.](figures/figure-4-temporal-sensitivity.svg)
+
+*Figure 4. Macro-F1 on original and altered videos across four sites and at F03.*
+
+Shuffling reduced mean macro-F1 by 19.36–22.77 percentage points. Repeating one frame brought all three models below 5%. For all three models, walking showed the largest average drop in [behavior F1](reproducibility/results/temporal/behaviors.csv) after shuffling. At F03, VideoMAE V2-B correctly identified 404 of 469 walking clips in their original order. After shuffling, it identified only 15 and classified 348 as running.
+
+**At F03, V-JEPA 2.1-B overtook VideoMAE V2-B after shuffling.** VideoMAE V2-B’s lead over V-JEPA-L narrowed from 12.93 to 3.25 percentage points. Removing color alone left VideoMAE V2-B in first place at 48.76%. These results suggest that frame order contributed to its advantage at F03. Shuffling also creates unnatural transitions, and the [experiment](reproducibility/README.md#5-temporal-sensitivity) cannot isolate the effect of model architecture.
+
 ## Conclusion
 
 With all training labels available, V-JEPA-L performed best on average and VideoMAE V2-B performed most consistently across sites. These findings cover four sites and frozen encoders with linear classifiers. Testing on additional farms or fine-tuning the encoders could change the rankings.
 
 ## Reproducibility
 
-Run `python reproducibility/check_results.py` to verify the scores in Figures 2 and 3 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
+Run `python reproducibility/check_results.py` to verify the scores in Figures 2–4 from the saved predictions with Python alone. The [reproducibility guide](reproducibility/README.md) includes the exact splits, model checkpoints, evaluation code and instructions for repeating the comparison from the source videos.
 
 *ChickenAct frames and adapted data are credited to Amirivojdan et al. and shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [data credits and figure sources](reproducibility/README.md#data-credits-and-figure-sources).*

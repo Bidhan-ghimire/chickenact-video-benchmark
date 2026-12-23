@@ -16,6 +16,8 @@ MODELS = {
     "internvideo2-b": "InternVideo2-B",
     "videoprism-b": "VideoPrism-B",
 }
+TEMPORAL_MODELS = ("vjepa-l", "vjepa21-b", "videomaev2-b")
+TEMPORAL_VIEWS = ("original", "shuffled", "repeated", "grayscale")
 SITES = ("JARTU", "F02", "F03", "F04")
 SIZES = dict(zip(SITES, (6386, 2848, 2922, 3079)))
 SEEDS = (234, 235, 236)
